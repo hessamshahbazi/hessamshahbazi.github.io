@@ -478,7 +478,7 @@ function start(THREE, RoundedBoxGeometry) {
     { p: [2, 20, 24], t: [0, -0.5, 0], shift: 0.19 },
     { p: [0.5, 27, 11], t: [0, 0, 0.3], shift: 0.2 },
     { p: [19, 5.5, 17], t: [0, 0, 0], shift: 0.2 },
-    { p: [5, 9, 23], t: [0.5, 1.2, 0], shift: 0.2 },
+    { p: [4, 9.5, 25.5], t: [-0.5, 1.2, 0], shift: 0.25 },
     { p: [-6, 9, 30], t: [0, 0, 0], shift: 0 },
   ];
   const PHONE_SHOTS = [
