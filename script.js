@@ -29,7 +29,11 @@ nav?.addEventListener("click", (event) => {
 
 // Each tab is its own page; the active tab is marked in each page's HTML.
 
-if (canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+let networkStarted = false;
+
+function startNetwork() {
+  if (networkStarted || !canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  networkStarted = true;
   const context = canvas.getContext("2d");
   const points = [];
   let width = 0;
@@ -108,4 +112,20 @@ if (canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   drawNetwork();
   window.addEventListener("resize", resizeCanvas);
   window.addEventListener("beforeunload", () => window.cancelAnimationFrame(animationFrame));
+}
+
+window.startNetwork = startNetwork;
+
+// On Home the 3D section hides this canvas; start the network only where it shows.
+if (canvas && getComputedStyle(canvas).display !== "none") startNetwork();
+
+// Home: if the 3D section never starts (very old browser), show the plain version.
+const immersive = document.querySelector(".im-wrapper");
+if (immersive) {
+  setTimeout(() => {
+    if (!immersive.classList.contains("is-ready") && !immersive.classList.contains("is-plain")) {
+      immersive.classList.add("is-plain");
+      startNetwork();
+    }
+  }, 9000);
 }
