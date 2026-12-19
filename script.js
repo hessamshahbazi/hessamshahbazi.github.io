@@ -172,11 +172,17 @@ if (immersive) {
   }, 9000);
 }
 
-// Contact: copy the email address
-document.querySelectorAll("[data-copy]").forEach((button) => {
+// Contact: email links and copy buttons. Addresses are written "name|domain" in the page and
+// put together here, so the plain address is not in the HTML for address-harvesting bots.
+const mailOf = (value) => (value || "").split("|").join("@");
+document.querySelectorAll("[data-mail]").forEach((link) => {
+  link.href = `mailto:${mailOf(link.getAttribute("data-mail"))}`;
+});
+
+document.querySelectorAll("[data-copy], [data-copy-mail]").forEach((button) => {
   const label = button.textContent;
   button.addEventListener("click", async () => {
-    const text = button.getAttribute("data-copy") || "";
+    const text = button.hasAttribute("data-copy-mail") ? mailOf(button.getAttribute("data-copy-mail")) : button.getAttribute("data-copy") || "";
     try {
       await navigator.clipboard.writeText(text);
     } catch {

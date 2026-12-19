@@ -2073,6 +2073,67 @@ body.page-contact {
   color: #140d08;
 }
 
+/* email row: two addresses, each with its own link and copy button */
+.contact-row--multi {
+  grid-template-columns: 42px minmax(84px, auto) minmax(0, 1fr);
+}
+
+.contact-label {
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.contact-emails {
+  display: grid;
+  gap: 8px;
+}
+
+.contact-email {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.contact-email .contact-value {
+  min-width: 0;
+  overflow-wrap: normal;
+}
+
+.contact-email .copy-btn {
+  flex: none;
+}
+
+/* narrower desktops: "Email" above the two addresses, so each keeps one line */
+@media (min-width: 861px) and (max-width: 1279px) {
+  .contact-row--multi {
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 4px 18px;
+  }
+
+  .contact-row--multi .contact-icon {
+    grid-row: 1 / span 2;
+  }
+
+  .contact-row--multi .contact-label {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .contact-row--multi .contact-emails {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+.contact-email .contact-value:hover,
+.contact-email .contact-value:focus-visible {
+  color: #ffe3c4;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 200, 150, 0.45);
+}
+
 /* gentle arrival: the photo settles, the text is wiped in */
 @media (prefers-reduced-motion: no-preference) {
   .photo-hero-media img {
@@ -2188,6 +2249,31 @@ body.page-contact {
   .contact-row .copy-btn {
     grid-column: 3;
     grid-row: 1 / span 2;
+  }
+
+  .contact-row--multi {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .contact-row--multi .contact-label {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .contact-row--multi .contact-emails {
+    grid-column: 2;
+    grid-row: 2;
+    gap: 6px;
+  }
+
+  .contact-row--multi .copy-btn {
+    min-width: 0;
+    min-height: 32px;
+    padding: 0 12px;
+  }
+
+  .contact-email .contact-value {
+    font-size: 0.86rem;
   }
 }
 

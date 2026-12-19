@@ -49,7 +49,7 @@
           <a class="active" href="contact.html" aria-current="page">Contact</a>
         </nav>
 
-        <a class="header-cta" href="mailto:hshahb4@uic.edu">
+        <a class="header-cta" href="contact.html" data-mail="hshahb4|uic.edu">
           <span>Get in Touch</span>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M7 17 17 7M8 7h9v9" />
@@ -78,11 +78,19 @@
             <p class="breadcrumb"><a href="index.html">Home</a> / Contact</p>
             <h2 class="photo-hero-lead">Open to collaborations in quantum optics, materials design, and interface characterization for batteries and energy.</h2>
             <div class="contact-list">
-              <div class="contact-row">
+              <div class="contact-row contact-row--multi">
                 <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z" /><path d="m4 7 8 6 8-6" /></svg></span>
-                <a class="contact-link" href="mailto:hshahb4@uic.edu">Email</a>
-                <span class="contact-value">hshahb4@uic.edu</span>
-                <button class="copy-btn" type="button" data-copy="hshahb4@uic.edu" aria-live="polite">Copy</button>
+                <span class="contact-label">Email</span>
+                <span class="contact-emails">
+                  <span class="contact-email">
+                    <a class="contact-value" data-mail="hshahb4|uic.edu">hshahb4<wbr>[at]uic.edu</a>
+                    <button class="copy-btn" type="button" data-copy-mail="hshahb4|uic.edu" aria-label="Copy the UIC email address" aria-live="polite">Copy</button>
+                  </span>
+                  <span class="contact-email">
+                    <a class="contact-value" data-mail="hessam.shahbazi|northwestern.edu">hessam.shahbazi<wbr>[at]northwestern.edu</a>
+                    <button class="copy-btn" type="button" data-copy-mail="hessam.shahbazi|northwestern.edu" aria-label="Copy the Northwestern email address" aria-live="polite">Copy</button>
+                  </span>
+                </span>
               </div>
               <div class="contact-row">
                 <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" /><path d="M9 8v8" /><path d="M12 8h2a4 4 0 0 1 0 8h-2Z" /></svg></span>
