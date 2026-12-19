@@ -42,7 +42,11 @@ function startNetwork() {
   let animationFrame = 0;
   let running = true;
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
-  const COLORS = ["176, 108, 255", "0, 217, 198", "242, 183, 96", "106, 168, 255"];
+  const warm = document.body.classList.contains("page-contact");
+  const COLORS = warm
+    ? ["255, 179, 92", "255, 138, 70", "242, 196, 120", "255, 214, 160"]
+    : ["176, 108, 255", "0, 217, 198", "242, 183, 96", "106, 168, 255"];
+  const LINE = warm ? "255, 226, 196" : "214, 226, 240";
 
   // three depth layers: far points are small, slow and faint; near ones larger and brighter
   const createPoints = () => {
@@ -103,7 +107,7 @@ function startNetwork() {
         const reach = 120 + 50 * Math.min(points[i].depth, points[j].depth);
         if (d < reach) {
           const a = (1 - d / reach) * (0.08 + 0.22 * Math.min(points[i].depth, points[j].depth));
-          context.strokeStyle = `rgba(214, 226, 240, ${a.toFixed(3)})`;
+          context.strokeStyle = `rgba(${LINE}, ${a.toFixed(3)})`;
           context.beginPath();
           context.moveTo(pos[i][0], pos[i][1]);
           context.lineTo(pos[j][0], pos[j][1]);

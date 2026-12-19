@@ -1745,6 +1745,101 @@ svg {
   margin-top: 22px;
 }
 
+/* Contact page: warm theme matching the cleanroom portrait */
+body.page-contact {
+  --cyan: #ffb35c;
+  --violet: #ff7f4a;
+  background:
+    radial-gradient(ellipse 70% 55% at 16% 10%, rgba(150, 74, 20, 0.36), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 92% 0%, rgba(242, 140, 48, 0.14), transparent 60%),
+    linear-gradient(180deg, #14100c 0%, #0b0807 50%, #080605 100%);
+}
+
+.page-contact .hero::before {
+  background:
+    linear-gradient(90deg, rgba(150, 78, 26, 0.38), transparent 36%),
+    linear-gradient(270deg, rgba(255, 150, 60, 0.18), transparent 30%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 54%);
+}
+
+.page-contact .hero::after {
+  background: linear-gradient(180deg, rgba(11, 8, 7, 0), rgba(11, 8, 7, 0.92));
+}
+
+.page-contact .page-hero {
+  border-bottom-color: rgba(255, 190, 120, 0.08);
+}
+
+.cta-section.has-portrait {
+  position: relative;
+  grid-template-columns: minmax(280px, 440px) minmax(0, 1fr);
+  align-items: center;
+  gap: 44px;
+  border-top: 0;
+}
+
+/* the photo, softly dissolving outward; face stays fully sharp */
+.contact-portrait {
+  position: relative;
+  margin: 0;
+  isolation: isolate;
+}
+
+.contact-portrait img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 46%, #000 42%, rgba(0, 0, 0, 0.95) 50%, rgba(0, 0, 0, 0.77) 60%, rgba(0, 0, 0, 0.52) 70%, rgba(0, 0, 0, 0.27) 80%, rgba(0, 0, 0, 0.08) 90%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side at 50% 46%, #000 42%, rgba(0, 0, 0, 0.95) 50%, rgba(0, 0, 0, 0.77) 60%, rgba(0, 0, 0, 0.52) 70%, rgba(0, 0, 0, 0.27) 80%, rgba(0, 0, 0, 0.08) 90%, transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* ambient light: a blurred copy of the photo spills its orange onto the page */
+.contact-portrait-glow {
+  position: absolute;
+  z-index: -1;
+  inset: -16% -34% -12%;
+  background: url("images/portrait-glow.jpg") center / cover no-repeat;
+  filter: blur(34px) saturate(1.2);
+  opacity: 0.72;
+  -webkit-mask-image: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, rgba(0, 0, 0, 0.18) 80%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, rgba(0, 0, 0, 0.18) 80%, transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.contact-body {
+  display: grid;
+  gap: 30px;
+}
+
+.contact-body .cta-actions {
+  justify-content: flex-start;
+}
+
+@media (max-width: 860px) {
+  .cta-section.has-portrait {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .contact-portrait {
+    width: min(100%, 420px);
+    margin-inline: auto;
+  }
+
+  .contact-portrait-glow {
+    inset: -10% -18% -8%;
+  }
+}
+
+.featured-industry > p + .inline-link {
+  margin-top: 22px;
+}
+
 /* Contact page: portrait blended into a warm orange glow that matches the photo */
 .page-contact .page-hero::before {
   background:
