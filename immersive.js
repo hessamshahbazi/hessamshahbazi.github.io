@@ -45,6 +45,36 @@ function start(THREE, RoundedBoxGeometry) {
   const cue = wrapper.querySelector(".im-cue");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
+  // ---------- colour palettes for the atoms (a = default; compare with ?pal=b or ?pal=c) ----------
+  // The SFG beams, the cyan ordered layer and the X-rays keep their own colours in every palette.
+  const PALETTES = {
+    a: { // aurora: sapphire, iris, orchid, rose and champagne on pearl, iridescent finish
+      species: [0x4f8dff, 0x8a6bff, 0xc46bf2, 0xff7aa8, 0xffc87a], anion: 0xeef1fb, disorderMix: 0.3,
+      metal2D: 0x8a6bff, chalc2D: 0xffd27a, contact2D: 0xf3e2c0, bond2D: 0xffd9a0,
+      qubit: 0x3ff0d8, qubitTint: 0x8a6bff, dot: 0xb9c6ff, coupler: 0x6fe9ff, li: 0x7ff5c4,
+      bond: 0xc8cff0, slabMix: 0.35, env: [0xffffff, 0x7f8cff, 0xff8fc0, 0xffd08a], rimA: 0x6f7dff, rimB: 0xff7ab0,
+      cat: { roughness: 0.2, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1, iridescence: 0.5, iridescenceIOR: 1.45, iridescenceThicknessRange: [200, 520] },
+      an: { roughness: 0.28, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, iridescence: 0.85, iridescenceIOR: 1.3, iridescenceThicknessRange: [300, 650], sheen: 0.5, sheenColor: 0xdfe6ff },
+    },
+    b: { // jewel: emerald, sapphire, amethyst, ruby and topaz on ivory, polished
+      species: [0x1fc896, 0x3d6dff, 0x9b4dff, 0xff3d6e, 0xffb43d], anion: 0xf3eee4, disorderMix: 0.3,
+      metal2D: 0x3d6dff, chalc2D: 0xffc65a, contact2D: 0xf1dcb0, bond2D: 0xffd38a,
+      qubit: 0x3ff0d8, qubitTint: 0x3d6dff, dot: 0xc9d2ff, coupler: 0x6fe9ff, li: 0x9cf5d2,
+      bond: 0xd8d2c4, slabMix: 0.45, env: [0xffffff, 0x6f8dff, 0xff7aa0, 0xffd08a], rimA: 0x4f7dff, rimB: 0xff5f8f,
+      cat: { roughness: 0.14, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.06, iridescence: 0.2, iridescenceIOR: 1.6, iridescenceThicknessRange: [200, 400] },
+      an: { roughness: 0.32, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.18, sheen: 0.4, sheenColor: 0xfff4e0 },
+    },
+    c: { // gold: champagne, rose gold, copper, bronze and platinum on pearl, metallic
+      species: [0xf4cf7a, 0xeba58e, 0xdb8a55, 0xc9a06a, 0xdfe3ea], anion: 0xf4f1ea, disorderMix: 0.25,
+      metal2D: 0xeba58e, chalc2D: 0xf4cf7a, contact2D: 0xfff0c8, bond2D: 0xffe2a8,
+      qubit: 0x3ff0d8, qubitTint: 0xf4cf7a, dot: 0xe6dcc8, coupler: 0x6fe9ff, li: 0x8ff0c8,
+      bond: 0xe2d6bf, slabMix: 0.35, env: [0xffffff, 0xffe2b0, 0xffb8a0, 0xfff1d0], rimA: 0xffc78a, rimB: 0xff9f8a,
+      cat: { roughness: 0.24, metalness: 0.75, clearcoat: 0.6, clearcoatRoughness: 0.15, iridescence: 0.15, iridescenceIOR: 1.5, iridescenceThicknessRange: [250, 450] },
+      an: { roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, iridescence: 0.6, iridescenceIOR: 1.3, iridescenceThicknessRange: [300, 600], sheen: 0.4, sheenColor: 0xfff4e0 },
+    },
+  };
+  const PAL = PALETTES[params.get("pal")] || PALETTES.a;
+
   // ---------- renderer, scene, camera ----------
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setClearColor(0x07090c, 1);
@@ -64,21 +94,21 @@ function start(THREE, RoundedBoxGeometry) {
     m.lookAt(...look);
     envScene.add(m);
   };
-  panel(0xffffff, 10, 6, [0, 10, 6], [0, 0, 0]);
-  panel(0x00d9c6, 6, 10, [12, 0, -4], [0, 0, 0]);
-  panel(0xb06cff, 6, 10, [-12, 2, -6], [0, 0, 0]);
-  panel(0xf2b760, 8, 3, [0, -8, 8], [0, 0, 0]);
+  panel(PAL.env[0], 10, 6, [0, 10, 6], [0, 0, 0]);
+  panel(PAL.env[1], 6, 10, [12, 0, -4], [0, 0, 0]);
+  panel(PAL.env[2], 6, 10, [-12, 2, -6], [0, 0, 0]);
+  panel(PAL.env[3], 8, 3, [0, -8, 8], [0, 0, 0]);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(envScene, 0.04).texture;
-  scene.environmentIntensity = 0.45;
+  scene.environmentIntensity = 0.6;
   pmrem.dispose();
 
   const key = new THREE.SpotLight(0xfff3e6, 900, 0, 0.55, 0.85, 2);
   key.position.set(-14, 26, 22);
   scene.add(key, key.target);
-  const rimCyan = new THREE.PointLight(0x00d9c6, 260, 0, 2);
+  const rimCyan = new THREE.PointLight(PAL.rimA, 260, 0, 2);
   rimCyan.position.set(16, -4, -12);
-  const rimViolet = new THREE.PointLight(0xb06cff, 220, 0, 2);
+  const rimViolet = new THREE.PointLight(PAL.rimB, 220, 0, 2);
   rimViolet.position.set(-16, 6, -14);
   scene.add(rimCyan, rimViolet, new THREE.HemisphereLight(0x9fb4c8, 0x07090c, 0.35));
 
@@ -101,8 +131,8 @@ function start(THREE, RoundedBoxGeometry) {
   // five cation species, equal shares, shuffled (high-entropy mixing)
   const species = Array.from({ length: NC }, (_, n) => n % 5);
   for (let n = NC - 1; n > 0; n--) { const m = Math.floor(rand() * (n + 1)); [species[n], species[m]] = [species[m], species[n]]; }
-  const SPECIES_COLORS = [0x00d9c6, 0xb06cff, 0xf2b760, 0x7ddf8a, 0x6aa8ff].map((c) => new THREE.Color(c));
-  const OXYGEN = new THREE.Color(0xd5dde2);
+  const SPECIES_COLORS = PAL.species.map((c) => new THREE.Color(c));
+  const OXYGEN = new THREE.Color(PAL.anion);
 
   const STATES = 7; // 0 disorder, 1 crystal, 2 2D device, 3 qubits, 4 layered electrode, 5 probed interface, 6 crystal (outro)
   const pos = Array.from({ length: STATES }, () => new Float32Array(N * 3));
@@ -119,7 +149,7 @@ function start(THREE, RoundedBoxGeometry) {
   // State 0: scattered, like the old network header
   for (let n = 0; n < N; n++) {
     const p = [(rand() - 0.5) * 46, (rand() - 0.5) * 24, -14 + (rand() - 0.5) * 30];
-    const c = n < NC ? catColor(n).clone().lerp(OXYGEN, 0.35) : OXYGEN.clone().multiplyScalar(0.8);
+    const c = n < NC ? catColor(n).clone().lerp(OXYGEN, PAL.disorderMix) : OXYGEN.clone().multiplyScalar(0.8);
     setAtom(0, n, p, c, n < NC ? 0.2 : 0.15);
   }
 
@@ -136,7 +166,7 @@ function start(THREE, RoundedBoxGeometry) {
   {
     const b = 1.12, h = b * Math.sqrt(3) / 2, cols = 16, rows = 8;
     const x0 = -((cols - 1) * b + b / 2) / 2, z0 = -((rows - 1) * h) / 2;
-    const METAL = new THREE.Color(0x8f86ff), CHALC = new THREE.Color(0xf2b760), CONTACT = new THREE.Color(0xe9c98a);
+    const METAL = new THREE.Color(PAL.metal2D), CHALC = new THREE.Color(PAL.chalc2D), CONTACT = new THREE.Color(PAL.contact2D);
     let c = 0, a = 0;
     for (let v = 0; v < rows; v++) for (let u = 0; u < cols; u++) {
       const x = x0 + u * b + (v % 2) * b / 2, z = z0 + v * h;
@@ -175,16 +205,16 @@ function start(THREE, RoundedBoxGeometry) {
       couplerSegments.push([[a[0], 0, a[1]], mid], [mid, [b[0], 0, b[1]]]);
     }
     // cations cluster into the qubit nodes
-    const Q = qubitNodes.length, QUBIT = new THREE.Color(0x00d9c6);
+    const Q = qubitNodes.length, QUBIT = new THREE.Color(PAL.qubit), QTINT = new THREE.Color(PAL.qubitTint);
     for (let n = 0; n < NC; n++) {
       const q = n % Q, slot = Math.floor(n / Q), slots = Math.ceil(NC / Q);
       const t = (slot + 0.5) / slots, phi = Math.acos(1 - 2 * t), th = Math.PI * (1 + Math.sqrt(5)) * slot;
       const rr = 0.42;
       const node = qubitNodes[q];
-      setAtom(3, n, [node[0] + rr * Math.sin(phi) * Math.cos(th), node[1] + rr * Math.cos(phi), node[2] + rr * Math.sin(phi) * Math.sin(th)], QUBIT.clone().lerp(SPECIES_COLORS[1], (q % 3) * 0.12), 0.2);
+      setAtom(3, n, [node[0] + rr * Math.sin(phi) * Math.cos(th), node[1] + rr * Math.cos(phi), node[2] + rr * Math.sin(phi) * Math.sin(th)], QUBIT.clone().lerp(QTINT, (q % 3) * 0.12), 0.2);
     }
     // anions become dots along the couplers
-    const S = couplerSegments.length, DOT = new THREE.Color(0x9fb4c8);
+    const S = couplerSegments.length, DOT = new THREE.Color(PAL.dot);
     for (let n = 0; n < NA; n++) {
       const sIdx = n % S, slot = Math.floor(n / S), slots = Math.ceil(NA / S);
       const [a, b] = couplerSegments[sIdx], t = 0.18 + 0.64 * ((slot + 0.5) / slots);
@@ -199,7 +229,7 @@ function start(THREE, RoundedBoxGeometry) {
     const gaps = { Li: 1.15, O: 0.85, TM: 0.85 };
     let y = 0; const ys = [];
     layers.forEach((L, idx) => { if (idx) y += Math.max(gaps[L], gaps[layers[idx - 1]]); ys.push(y); });
-    const yMid = y / 2, LI = new THREE.Color(0x7ddf8a);
+    const yMid = y / 2, LI = new THREE.Color(PAL.li);
     let tm = 0, li = 0, ox = 0;
     // TM and Li layers use cations (128 + 128), O layers use anions (4 x 64)
     const tmIdx = [], liIdx = [];
@@ -228,7 +258,7 @@ function start(THREE, RoundedBoxGeometry) {
     let c = 0, a = 0;
     for (let i = 0; i < 16; i++) for (let k = 0; k < 8; k++) for (let j = 0; j < 2; j++) {
       const p = [(i - 7.5) * 1.0, (j - 1) * 1.0, (k - 3.5) * 1.0];
-      if ((i + j + k) % 2 === 0) { const n = order[c++]; setAtom(5, n, p, catColor(n).clone().lerp(OXYGEN, 0.2), 0.31); inSlab[n] = 1; }
+      if ((i + j + k) % 2 === 0) { const n = order[c++]; setAtom(5, n, p, catColor(n).clone().lerp(OXYGEN, PAL.slabMix), 0.31); inSlab[n] = 1; }
       else { const n = NC + a++; setAtom(5, n, p, OXYGEN, 0.21); inSlab[n] = 1; }
     }
     const HEAD = new THREE.Color(0x35f2dc), TAIL = new THREE.Color(0xe6fffb), BULK = new THREE.Color(0x4f6475);
@@ -264,8 +294,19 @@ function start(THREE, RoundedBoxGeometry) {
 
   // ---------- meshes ----------
   const sphere = new THREE.SphereGeometry(1, 22, 16);
-  const catMat = new THREE.MeshPhysicalMaterial({ roughness: 0.28, metalness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.22 });
-  const anMat = new THREE.MeshPhysicalMaterial({ roughness: 0.5, metalness: 0.05, clearcoat: 0.3, clearcoatRoughness: 0.4 });
+  // a soft glow in each atom's own colour, so the spheres read as lit from within
+  const innerGlow = (mat, gain) => {
+    mat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * ${gain.toFixed(3)};`,
+      );
+    };
+    mat.customProgramCacheKey = () => `inner-glow-${gain}`;
+    return mat;
+  };
+  const catMat = innerGlow(new THREE.MeshPhysicalMaterial(PAL.cat), PAL.glow ?? 0.16);
+  const anMat = innerGlow(new THREE.MeshPhysicalMaterial(PAL.an), PAL.anGlow ?? 0.05);
   const catMesh = new THREE.InstancedMesh(sphere, catMat, NC);
   const anMesh = new THREE.InstancedMesh(sphere, anMat, NA);
   catMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -288,13 +329,13 @@ function start(THREE, RoundedBoxGeometry) {
   const isCat = (n) => n < NC;
   const bondSets = [
     { s: 0, pairs: pairsFor(0, (a, b, d) => d < 5.2), color: 0xffffff, alpha: 0.16 },
-    { s: 1, pairs: pairsFor(1, (a, b, d) => d < 1.05 * A && isCat(a) !== isCat(b)), color: 0xc9d4dc, alpha: 0.5 },
-    { s: 2, pairs: pairsFor(2, (a, b, d) => d < 1.05 && isCat(a) !== isCat(b)), color: 0xf2b760, alpha: 0.4 },
-    { s: 4, pairs: pairsFor(4, (a, b, d) => d < 1.2 && !isLithium[a] && !isLithium[b] && isCat(a) !== isCat(b)), color: 0xc9d4dc, alpha: 0.38 },
-    { s: 5, pairs: pairsFor(5, (a, b, d) => d < 1.05 && inSlab[a] && inSlab[b] && isCat(a) !== isCat(b)), color: 0xc9d4dc, alpha: 0.42 },
+    { s: 1, pairs: pairsFor(1, (a, b, d) => d < 1.05 * A && isCat(a) !== isCat(b)), color: PAL.bond, alpha: 0.5 },
+    { s: 2, pairs: pairsFor(2, (a, b, d) => d < 1.05 && isCat(a) !== isCat(b)), color: PAL.bond2D, alpha: 0.4 },
+    { s: 4, pairs: pairsFor(4, (a, b, d) => d < 1.2 && !isLithium[a] && !isLithium[b] && isCat(a) !== isCat(b)), color: PAL.bond, alpha: 0.38 },
+    { s: 5, pairs: pairsFor(5, (a, b, d) => d < 1.05 && inSlab[a] && inSlab[b] && isCat(a) !== isCat(b)), color: PAL.bond, alpha: 0.42 },
     { s: 5, pairs: orderedPairs, color: 0x7ff5e8, alpha: 0.85 },
     { s: 5, pairs: liquidPairs, color: 0x5d7385, alpha: 0.35 },
-    { s: 6, pairs: pairsFor(6, (a, b, d) => d < 1.05 * A && isCat(a) !== isCat(b)), color: 0xc9d4dc, alpha: 0.5 },
+    { s: 6, pairs: pairsFor(6, (a, b, d) => d < 1.05 * A && isCat(a) !== isCat(b)), color: PAL.bond, alpha: 0.5 },
   ].map((set) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(set.pairs.length * 3), 3).setUsage(THREE.DynamicDrawUsage));
@@ -307,7 +348,7 @@ function start(THREE, RoundedBoxGeometry) {
 
   // qubit couplers (static lines) and halos
   const couplerGeo = new THREE.BufferGeometry().setFromPoints(couplerSegments.flat().map((p) => new THREE.Vector3(...p)));
-  const couplers = new THREE.LineSegments(couplerGeo, new THREE.LineBasicMaterial({ color: 0x00d9c6, transparent: true, opacity: 0, depthWrite: false }));
+  const couplers = new THREE.LineSegments(couplerGeo, new THREE.LineBasicMaterial({ color: PAL.coupler, transparent: true, opacity: 0, depthWrite: false }));
   world.add(couplers);
   const glowTex = (() => {
     const c = document.createElement("canvas"); c.width = c.height = 64;
@@ -318,7 +359,7 @@ function start(THREE, RoundedBoxGeometry) {
   })();
   const halos = new THREE.Points(
     new THREE.BufferGeometry().setFromPoints(qubitNodes.map((p) => new THREE.Vector3(...p))),
-    new THREE.PointsMaterial({ map: glowTex, color: 0x00d9c6, size: 2.6, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.PointsMaterial({ map: glowTex, color: PAL.qubit, size: 2.6, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
   );
   world.add(halos);
 
