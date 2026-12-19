@@ -21,6 +21,7 @@ Each tab in the top menu is its own page:
 - `gallery.html`, `gallery.js`, `images/gallery/` - photo gallery with an in-page viewer (web copies, location data removed); `images/industry/` - Tesla photos on the Industry page
 - `images/portrait-*.jpg` - Contact portrait in three sizes (`portrait-glow.jpg` is its blurred light layer)
 - `images/hero/` - side-fade header photos for Research, Work, News and Publications (three sizes + a blurred glow each)
+- `images/news/` - 16:9 card photos for the News page; `images/logos/` - host-university logos for invited-talk cards (from each university's own website)
 - `404.html` - page shown for a missing address; `favicon.svg` - tab icon; `images/share.jpg` - link-preview image
 
 The header and footer are repeated in every page; a change to the menu must be made in all seven files.

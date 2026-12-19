@@ -1112,6 +1112,111 @@ svg {
   opacity: 0.42;
 }
 
+/* News: event photos, and drawn art for talks and stories without a photo */
+.news-photo {
+  background-color: #0c0f12;
+}
+
+.news-ribbon span {
+  position: absolute;
+  z-index: 1;
+}
+
+/* invited talks: the host university's logo, from its own website */
+.news-logo {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, #ffffff, #e8ebf0);
+}
+
+.news-logo::after {
+  background: linear-gradient(180deg, transparent 70%, rgba(7, 9, 12, 0.12));
+}
+
+.news-logo img {
+  position: relative;
+  z-index: 1;
+  width: 70%;
+  height: auto;
+  max-height: 48%;
+  object-fit: contain;
+}
+
+.news-logo-purple {
+  background: radial-gradient(circle at 50% 40%, #5b3496, #3f2170);
+}
+
+.news-logo-text {
+  position: relative;
+  z-index: 1;
+  color: #1f2328;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.news-ribbon {
+  background:
+    radial-gradient(circle at 20% 24%, rgba(79, 141, 255, 0.24), transparent 26%),
+    radial-gradient(circle at 82% 76%, rgba(255, 122, 168, 0.2), transparent 26%),
+    linear-gradient(45deg, #111827, #1a2424 58%, #2e2140);
+}
+
+.news-ribbon .band,
+.news-ribbon .band-shine {
+  top: 40%;
+  left: 8%;
+  width: 84%;
+  height: 22%;
+  border-radius: 999px / 70%;
+  transform: rotate(-9deg) skewX(-24deg);
+}
+
+.news-ribbon .band {
+  background: linear-gradient(90deg, #4f8dff, #8a6bff 28%, #c46bf2 52%, #ff7aa8 76%, #ffc87a);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  opacity: 0.92;
+}
+
+.news-ribbon .band-shine {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), transparent 45%, rgba(0, 0, 0, 0.28));
+}
+
+.news-ribbon .atom {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+}
+
+.news-ribbon .a1 {
+  top: 55%;
+  left: 18%;
+}
+
+.news-ribbon .a2 {
+  top: 52%;
+  left: 34%;
+}
+
+.news-ribbon .a3 {
+  top: 49%;
+  left: 50%;
+}
+
+.news-ribbon .a4 {
+  top: 46%;
+  left: 66%;
+}
+
+.news-ribbon .a5 {
+  top: 43%;
+  left: 82%;
+}
+
 .news-body {
   padding: 14px 18px 22px;
 }
