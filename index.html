@@ -9,6 +9,8 @@
     />
     <title>Hessam Shahbazi | Quantum Materials and Energy</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <meta name="theme-color" content="#07090c" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Hessam Shahbazi" />
@@ -19,6 +21,12 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="importmap">
+      { "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/addons/"
+      } }
+    </script>
     <link rel="modulepreload" href="vendor/three/three.module.min.js" />
     <link rel="modulepreload" href="vendor/three/three.core.min.js" />
     <link rel="modulepreload" href="immersive.js" />
@@ -153,12 +161,6 @@
     </div>
 
     <script src="script.js" defer></script>
-    <script type="importmap">
-      { "imports": {
-        "three": "./vendor/three/three.module.min.js",
-        "three/addons/": "./vendor/three/addons/"
-      } }
-    </script>
     <script type="module" src="immersive.js"></script>
   </body>
 </html>
