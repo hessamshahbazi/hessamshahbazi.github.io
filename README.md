@@ -15,13 +15,15 @@ Each tab in the top menu is its own page:
 - `contact.html` - Contact links
 - `styles.css` - shared styles for all pages
 - `script.js` - mobile navigation and the animated header network
+- `immersive.js`, `immersive.css` - the Home page's scroll-driven 3D section (falls back to the plain hero if 3D cannot load); test a scroll point with `index.html?im=0.4`, or the fallback with `index.html?plain`
+- `vendor/three/` - pinned copy of three.js r180 (MIT) used by the 3D section
 
 The header and footer are repeated in every page; a change to the menu must be made in all seven files.
 
 ## Upload to GitHub Pages
 
 1. Open the `hessamshahbazi.github.io` repository on GitHub.
-2. Upload all `.html` pages, `styles.css`, `script.js`, and `README.md` to the repository root.
+2. Upload all `.html` pages, `styles.css`, `script.js`, `immersive.js`, `immersive.css`, the `vendor/` folder, and `README.md` to the repository root.
 3. In repository settings, open **Pages** and publish from the main branch root if it is not already enabled.
 4. Visit `https://hessamshahbazi.github.io/` after GitHub finishes deploying.
 
