@@ -320,6 +320,10 @@ svg {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.metrics.five-up {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .metrics article,
 .focus-card,
 .resource-card,
@@ -399,6 +403,19 @@ svg {
 
 .focus-grid.quad-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* five cards: three on top, two wider below */
+.focus-grid.penta-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.focus-grid.penta-grid > * {
+  grid-column: span 2;
+}
+
+.focus-grid.penta-grid > :nth-child(n + 4) {
+  grid-column: span 3;
 }
 
 .focus-card {
@@ -1310,10 +1327,22 @@ svg {
   }
 
   .metrics.four-up,
+  .metrics.five-up,
   .focus-grid.quad-grid,
+  .focus-grid.penta-grid,
   .news-grid,
   .industry-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .focus-grid.penta-grid > *,
+  .focus-grid.penta-grid > :nth-child(n + 4) {
+    grid-column: auto;
+  }
+
+  .metrics.five-up > :last-child,
+  .focus-grid.penta-grid > :last-child {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1382,8 +1411,10 @@ svg {
 
   .metrics,
   .metrics.four-up,
+  .metrics.five-up,
   .focus-grid,
   .focus-grid.quad-grid,
+  .focus-grid.penta-grid,
   .split-heading,
   .section-heading,
   .news-grid,

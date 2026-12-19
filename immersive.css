@@ -3,7 +3,7 @@
    (.im-wrapper.is-plain shows the original hero and highlight cards). */
 
 .js .im-wrapper:not(.is-plain) {
-  --im-beats: 6;
+  --im-beats: 7;
   position: relative;
   height: calc(100svh * var(--im-beats));
 }
@@ -64,9 +64,10 @@
   pointer-events: none;
 }
 
-/* the four highlights become one panel per scroll stop */
+/* the highlights become one panel per scroll stop */
 .js .im-wrapper:not(.is-plain) .metrics,
-.js .im-wrapper:not(.is-plain) .metrics.four-up {
+.js .im-wrapper:not(.is-plain) .metrics.four-up,
+.js .im-wrapper:not(.is-plain) .metrics.five-up {
   position: absolute;
   inset: 0;
   display: block;

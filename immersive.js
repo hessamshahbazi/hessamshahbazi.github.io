@@ -1,6 +1,7 @@
 // Home page: scroll-driven 3D section (class prefix "im-").
 // Scattered points snap into a high-entropy oxide crystal, then the same atoms
-// rebuild as a 2D device, a qubit lattice and a layered electrode as you scroll.
+// rebuild as a 2D device, a qubit lattice, a layered electrode and a solid–liquid
+// interface probed by laser beams (sum-frequency generation) and X-rays as you scroll.
 // All visible text lives in index.html; if WebGL or three.js fails, the page
 // falls back to the plain hero and highlight cards.
 
@@ -103,7 +104,7 @@ function start(THREE, RoundedBoxGeometry) {
   const SPECIES_COLORS = [0x00d9c6, 0xb06cff, 0xf2b760, 0x7ddf8a, 0x6aa8ff].map((c) => new THREE.Color(c));
   const OXYGEN = new THREE.Color(0xd5dde2);
 
-  const STATES = 6; // 0 disorder, 1 crystal, 2 2D device, 3 qubits, 4 layered electrode, 5 crystal (outro)
+  const STATES = 7; // 0 disorder, 1 crystal, 2 2D device, 3 qubits, 4 layered electrode, 5 probed interface, 6 crystal (outro)
   const pos = Array.from({ length: STATES }, () => new Float32Array(N * 3));
   const col = Array.from({ length: STATES }, () => new Float32Array(N * 3));
   const scl = Array.from({ length: STATES }, () => new Float32Array(N));
@@ -122,14 +123,14 @@ function start(THREE, RoundedBoxGeometry) {
     setAtom(0, n, p, c, n < NC ? 0.2 : 0.15);
   }
 
-  // State 1 and 5: rock-salt crystal shaped as a nanoribbon
+  // State 1 and 6: rock-salt crystal shaped as a nanoribbon
   const A = 1.0;
   const crystal = (s) => {
     cations.forEach(([i, j, k], n) => setAtom(s, n, [(i - 7.5) * A, (j - 1.5) * A, (k - 3.5) * A], catColor(n), 0.33));
     anions.forEach(([i, j, k], n) => setAtom(s, NC + n, [(i - 7.5) * A, (j - 1.5) * A, (k - 3.5) * A], OXYGEN, 0.22));
   };
   crystal(1);
-  crystal(5);
+  crystal(6);
 
   // State 2: MoS2-like sheet (128 metal + 256 chalcogen) with two metal contacts (128 atoms)
   {
@@ -214,6 +215,45 @@ function start(THREE, RoundedBoxGeometry) {
     });
   }
 
+  // State 5: a solid–liquid interface under optical and X-ray probes.
+  // Solid: two rock-salt layers of 16 x 8 sites, top surface at y = 0. Liquid: 128 polar
+  // molecules (one cation + one anion each). The first molecular layer is ordered and polar,
+  // which is what sum-frequency generation sees; the liquid above it is random (no signal).
+  const inSlab = new Uint8Array(N), orderedPairs = [], liquidPairs = [], orderedCenters = [];
+  {
+    let s5 = 7741; // own random stream, so the other states and their timing stay exactly as before
+    const r5 = () => { s5 = (s5 * 16807) % 2147483647; return (s5 - 1) / 2147483646; };
+    // the electrode's transition-metal atoms (even cations) build the solid, its lithium the liquid
+    const order = Array.from({ length: NC }, (_, n) => n).sort((x, y) => (x % 2) - (y % 2) || x - y);
+    let c = 0, a = 0;
+    for (let i = 0; i < 16; i++) for (let k = 0; k < 8; k++) for (let j = 0; j < 2; j++) {
+      const p = [(i - 7.5) * 1.0, (j - 1) * 1.0, (k - 3.5) * 1.0];
+      if ((i + j + k) % 2 === 0) { const n = order[c++]; setAtom(5, n, p, catColor(n).clone().lerp(OXYGEN, 0.2), 0.31); inSlab[n] = 1; }
+      else { const n = NC + a++; setAtom(5, n, p, OXYGEN, 0.21); inSlab[n] = 1; }
+    }
+    const HEAD = new THREE.Color(0x35f2dc), TAIL = new THREE.Color(0xe6fffb), BULK = new THREE.Color(0x4f6475);
+    const molecule = (center, dir, ordered) => {
+      const nc = order[c++], na = NC + a++, h = 0.36;
+      setAtom(5, na, [center[0] - dir[0] * h, center[1] - dir[1] * h, center[2] - dir[2] * h], ordered ? TAIL : BULK, ordered ? 0.2 : 0.15);
+      setAtom(5, nc, [center[0] + dir[0] * h, center[1] + dir[1] * h, center[2] + dir[2] * h], ordered ? HEAD : BULK.clone().lerp(HEAD, 0.18), ordered ? 0.18 : 0.13);
+      (ordered ? orderedPairs : liquidPairs).push(nc, na);
+    };
+    // ordered layer: 16 x 4 molecules, all tilted the same way, anion end toward the solid
+    const tilt = 0.3, up = [Math.sin(tilt), Math.cos(tilt), 0];
+    for (let u = 0; u < 16; u++) for (let v = 0; v < 4; v++) {
+      const center = [(u - 7.5) * 1.0, 1.2, (v - 1.5) * 2.0];
+      molecule(center, up, true);
+      orderedCenters.push(center);
+    }
+    // bulk liquid: 64 molecules, jittered positions, random orientations
+    for (let u = 0; u < 16; u++) for (let v = 0; v < 4; v++) {
+      const polar = Math.acos(1 - 2 * r5()), az = r5() * Math.PI * 2;
+      const dir = [Math.sin(polar) * Math.cos(az), Math.cos(polar), Math.sin(polar) * Math.sin(az)];
+      molecule([(u - 7.5) * 1.0 + (r5() - 0.5) * 0.6, 2.5 + r5() * 2.6, (v - 1.5) * 2.0 + (r5() - 0.5) * 1.2], dir, false);
+    }
+    if (c !== NC || a !== NA) throw new Error(`interface state placed ${c}/${NC} cations and ${a}/${NA} anions`);
+  }
+
   // per-atom stagger and arc, so atoms travel in waves instead of all at once
   const delay = new Float32Array(N), arc = new Float32Array(N * 3), phase = new Float32Array(N);
   for (let n = 0; n < N; n++) {
@@ -251,7 +291,10 @@ function start(THREE, RoundedBoxGeometry) {
     { s: 1, pairs: pairsFor(1, (a, b, d) => d < 1.05 * A && isCat(a) !== isCat(b)), color: 0xc9d4dc, alpha: 0.5 },
     { s: 2, pairs: pairsFor(2, (a, b, d) => d < 1.05 && isCat(a) !== isCat(b)), color: 0xf2b760, alpha: 0.4 },
     { s: 4, pairs: pairsFor(4, (a, b, d) => d < 1.2 && !isLithium[a] && !isLithium[b] && isCat(a) !== isCat(b)), color: 0xc9d4dc, alpha: 0.38 },
-    { s: 5, pairs: pairsFor(5, (a, b, d) => d < 1.05 * A && isCat(a) !== isCat(b)), color: 0xc9d4dc, alpha: 0.5 },
+    { s: 5, pairs: pairsFor(5, (a, b, d) => d < 1.05 && inSlab[a] && inSlab[b] && isCat(a) !== isCat(b)), color: 0xc9d4dc, alpha: 0.42 },
+    { s: 5, pairs: orderedPairs, color: 0x7ff5e8, alpha: 0.85 },
+    { s: 5, pairs: liquidPairs, color: 0x5d7385, alpha: 0.35 },
+    { s: 6, pairs: pairsFor(6, (a, b, d) => d < 1.05 * A && isCat(a) !== isCat(b)), color: 0xc9d4dc, alpha: 0.5 },
   ].map((set) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(set.pairs.length * 3), 3).setUsage(THREE.DynamicDrawUsage));
@@ -293,6 +336,133 @@ function start(THREE, RoundedBoxGeometry) {
   const electrons = new THREE.Points(eGeo, new THREE.PointsMaterial({ map: glowTex, color: 0x6ff3ff, size: 0.7, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
   world.add(electrons);
 
+  // probes for the interface state, all faded in with it.
+  // Sum-frequency generation: a visible (532 nm) and an infrared (3.4 µm) beam overlap on one
+  // spot of the interface; the sum-frequency beam (460 nm, the bluest of the three) leaves that
+  // spot at the phase-matched angle, close to where the visible beam would reflect.
+  // X-ray: a pencil beam crosses the solid and leaves with two Debye–Scherrer diffraction cones.
+  const probes = new THREE.Group();
+  probes.visible = false;
+  world.add(probes);
+  const probeMats = [];
+  const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const glowMat = (extra) => {
+    const m = extra.isPoints
+      ? new THREE.PointsMaterial({ map: glowTex, size: extra.size, sizeAttenuation: true })
+      : extra.isLine ? new THREE.LineBasicMaterial() : new THREE.MeshBasicMaterial();
+    Object.assign(m, { transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, toneMapped: false });
+    m.userData.base = extra.base ?? 1;
+    probeMats.push(m);
+    return m;
+  };
+  // fade profile along a beam: t = 0 at its start, 1 at its end
+  const fadeAt = (t, fadeStart, fadeEnd) => (fadeStart ? ss(0, 0.5, t) : 1) * (fadeEnd ? 1 - ss(0.5, 1, t) : 1);
+  const beam = (a, b, color, r, fadeStart, fadeEnd) => {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
+    const L = A.distanceTo(B), mid = A.clone().lerp(B, 0.5), unit = B.clone().sub(A).normalize();
+    const c = new THREE.Color(color);
+    for (const [rad, gain] of [[r, 1], [r * 4.5, 0.22]]) {
+      const g = new THREE.CylinderGeometry(rad, rad, L, 12, 24, true);
+      const P = g.attributes.position, C = new Float32Array(P.count * 3);
+      for (let v = 0; v < P.count; v++) {
+        const f = gain * fadeAt(P.getY(v) / L + 0.5, fadeStart, fadeEnd);
+        C[v * 3] = c.r * f; C[v * 3 + 1] = c.g * f; C[v * 3 + 2] = c.b * f;
+      }
+      g.setAttribute("color", new THREE.BufferAttribute(C, 3));
+      const mesh = new THREE.Mesh(g, glowMat({}));
+      mesh.position.copy(mid);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+      probes.add(mesh);
+    }
+  };
+  const SPOT = [-1.5, 0.45, 0];
+  const NU_VIS = 18797, NU_IR = 2941, NU_SFG = NU_VIS + NU_IR; // wavenumbers, cm^-1
+  const TH_VIS = (60 * Math.PI) / 180, TH_IR = (42 * Math.PI) / 180; // angles from the surface normal
+  const TH_SFG = Math.asin((NU_VIS * Math.sin(TH_VIS) + NU_IR * Math.sin(TH_IR)) / NU_SFG); // phase matching
+  const towardSpot = (th, L) => [SPOT[0] - Math.sin(th) * L, SPOT[1] + Math.cos(th) * L, SPOT[2]];
+  const awayFromSpot = (th, L) => [SPOT[0] + Math.sin(th) * L, SPOT[1] + Math.cos(th) * L, SPOT[2]];
+  const VIS = 0x3cf07a, IR = 0xff4a36, SFG = 0x5b78ff, XRAY = 0xdcefff;
+  const XIN = [4.5, -0.5, -7.5], XOUT = [4.5, -0.5, 4.2], XEND = [4.5, -0.5, 9];
+  const beamSpecs = [
+    { a: towardSpot(TH_VIS, 8.5), b: SPOT, color: VIS, r: 0.07, fadeStart: true, fadeEnd: false, pulses: 5, speed: 0.5 },
+    { a: towardSpot(TH_IR, 8.5), b: SPOT, color: IR, r: 0.085, fadeStart: true, fadeEnd: false, pulses: 5, speed: 0.5 },
+    { a: SPOT, b: awayFromSpot(TH_SFG, 10), color: SFG, r: 0.075, fadeStart: false, fadeEnd: true, pulses: 5, speed: 0.5 },
+    { a: XIN, b: XOUT, color: XRAY, r: 0.035, fadeStart: true, fadeEnd: false, pulses: 7, speed: 0.75 },
+    { a: XOUT, b: XEND, color: XRAY, r: 0.035, fadeStart: false, fadeEnd: true, pulses: 0, speed: 0 },
+  ];
+  beamSpecs.forEach((s) => beam(s.a, s.b, s.color, s.r, s.fadeStart, s.fadeEnd));
+  // Debye–Scherrer cones: rays around the transmitted beam, fading out
+  {
+    const pts = [], cols = [], c = new THREE.Color(XRAY), L = 3.9, RING = 96;
+    const at = (h, az, len) => [XOUT[0] + Math.sin(h) * Math.cos(az) * len, XOUT[1] + Math.sin(h) * Math.sin(az) * len, XOUT[2] + Math.cos(h) * len];
+    for (const half of [11, 19]) {
+      const h = (half * Math.PI) / 180;
+      for (let k = 0; k < 20; k++) { // rays along the cone, fading out
+        pts.push(...XOUT, ...at(h, (k / 20) * Math.PI * 2, L));
+        cols.push(c.r * 0.75, c.g * 0.75, c.b * 0.75, c.r * 0.12, c.g * 0.12, c.b * 0.12);
+      }
+      for (let k = 0; k < RING; k++) { // the ring where the cone would meet a detector
+        pts.push(...at(h, (k / RING) * Math.PI * 2, L), ...at(h, ((k + 1) / RING) * Math.PI * 2, L));
+        cols.push(c.r * 0.6, c.g * 0.6, c.b * 0.6, c.r * 0.6, c.g * 0.6, c.b * 0.6);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+    probes.add(new THREE.LineSegments(g, glowMat({ isLine: true, base: 0.9 })));
+  }
+  // the ordered interfacial layer lights up where the beams overlap
+  const layerGlow = (() => {
+    const g = new THREE.BufferGeometry(), cols = [];
+    g.setFromPoints(orderedCenters.map((p) => new THREE.Vector3(...p)));
+    const c = new THREE.Color(0x00d9c6);
+    orderedCenters.forEach(([x, , z]) => {
+      const d2 = (x - SPOT[0]) ** 2 + (z - SPOT[2]) ** 2, f = 0.28 + 0.9 * Math.exp(-d2 / 5);
+      cols.push(c.r * f, c.g * f, c.b * f);
+    });
+    g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+    const pts = new THREE.Points(g, glowMat({ isPoints: true, size: 1.9, base: 0.95 }));
+    probes.add(pts);
+    return pts;
+  })();
+  // where the two input beams overlap, the interface lights up: that is where the SFG signal is made
+  {
+    const g = new THREE.PlaneGeometry(6.5, 6.5);
+    g.setAttribute("color", new THREE.Float32BufferAttribute(Array(4).fill([0.45, 0.95, 0.9]).flat(), 3));
+    const footprint = new THREE.Mesh(g, glowMat({ base: 0.6 }));
+    footprint.material.map = glowTex;
+    footprint.rotation.x = -Math.PI / 2;
+    footprint.position.set(SPOT[0], 0.5, SPOT[2]);
+    probes.add(footprint);
+  }
+  const spotGlow = new THREE.Points(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...SPOT)]),
+    glowMat({ isPoints: true, size: 3.4, base: 0.95 }),
+  );
+  spotGlow.geometry.setAttribute("color", new THREE.Float32BufferAttribute([0.75, 0.82, 1], 3));
+  probes.add(spotGlow);
+  // light pulses travelling along the beams (evenly spaced when time stands still)
+  const pulseSpecs = beamSpecs.filter((s) => s.pulses);
+  const PULSES = pulseSpecs.reduce((n, s) => n + s.pulses, 0);
+  const pulseGeo = new THREE.BufferGeometry();
+  pulseGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(PULSES * 3), 3));
+  pulseGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(PULSES * 3), 3));
+  probes.add(new THREE.Points(pulseGeo, glowMat({ isPoints: true, size: 0.85 })));
+  const pulseColors = pulseSpecs.map((s) => new THREE.Color(s.color));
+  const placePulses = (time) => {
+    const P = pulseGeo.attributes.position.array, C = pulseGeo.attributes.color.array;
+    let k = 0;
+    pulseSpecs.forEach((s, si) => {
+      for (let j = 0; j < s.pulses; j++, k++) {
+        const u = (j / s.pulses + time * s.speed * 0.6) % 1;
+        const f = 1.4 * fadeAt(u, s.fadeStart, s.fadeEnd);
+        for (let x = 0; x < 3; x++) P[k * 3 + x] = s.a[x] + (s.b[x] - s.a[x]) * u;
+        C[k * 3] = pulseColors[si].r * f; C[k * 3 + 1] = pulseColors[si].g * f; C[k * 3 + 2] = pulseColors[si].b * f;
+      }
+    });
+    pulseGeo.attributes.position.needsUpdate = pulseGeo.attributes.color.needsUpdate = true;
+  };
+
   // dust near the lens, for depth while the camera travels
   const dust = new THREE.Points(
     new THREE.BufferGeometry().setFromPoints(Array.from({ length: 260 }, () => new THREE.Vector3((rand() - 0.5) * 70, (rand() - 0.5) * 40, (rand() - 0.5) * 70))),
@@ -308,6 +478,7 @@ function start(THREE, RoundedBoxGeometry) {
     { p: [2, 20, 24], t: [0, -0.5, 0], shift: 0.19 },
     { p: [0.5, 27, 11], t: [0, 0, 0.3], shift: 0.2 },
     { p: [19, 5.5, 17], t: [0, 0, 0], shift: 0.2 },
+    { p: [5, 9, 23], t: [0.5, 1.2, 0], shift: 0.2 },
     { p: [-6, 9, 30], t: [0, 0, 0], shift: 0 },
   ];
   const PHONE_SHOTS = [
@@ -316,6 +487,7 @@ function start(THREE, RoundedBoxGeometry) {
     { p: [3, 22, 25], t: [0, 1, 0] },
     { p: [0.5, 40, 13], t: [0, 0, 1.5] },
     { p: [21, 7, 20], t: [0, 1.5, 0] },
+    { p: [6, 13, 31], t: [0.5, 2.6, 0] },
     { p: [-7, 11, 38], t: [0, 0, 0] },
   ];
   const v3 = (a) => new THREE.Vector3(...a);
@@ -353,7 +525,7 @@ function start(THREE, RoundedBoxGeometry) {
   const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), sv = new THREE.Vector3(), pv = new THREE.Vector3(), cv = new THREE.Color();
   const cur = new Float32Array(N * 3);
 
-  // text visibility for beat i (0 = hero, 1..4 = highlight cards)
+  // text visibility for beat i (0 = hero, 1..5 = highlight cards)
   const textVisibility = (s, i) => {
     if (i === 0) return 1 - smooth(0.12, 0.32, s);
     return smooth(i - 0.12, i - 0.02, s) * (1 - smooth(i + 0.3, i + 0.42, s));
@@ -426,6 +598,15 @@ function start(THREE, RoundedBoxGeometry) {
     }
     couplers.material.opacity = 0.55 * w3;
     halos.material.opacity = w3 * (0.55 + 0.25 * Math.sin(time * 2.2));
+
+    const w5 = weight(5);
+    probes.visible = w5 > 0.01;
+    if (probes.visible) {
+      for (const mat of probeMats) mat.opacity = w5 * mat.userData.base;
+      spotGlow.material.opacity *= 0.82 + 0.18 * Math.sin(time * 3.1);
+      layerGlow.material.opacity *= 0.85 + 0.15 * Math.sin(time * 1.7);
+      placePulses(time);
+    }
 
     // camera along its path; moves mostly while the atoms rebuild
     const path = phone ? phonePath : deskPath;
