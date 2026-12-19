@@ -2159,3 +2159,64 @@ body.page-contact {
     grid-row: 1 / span 2;
   }
 }
+
+/* ---------- Photo heroes on the inner pages: each page takes its colour from its photo ---------- */
+body.has-photo-hero:not(.page-contact) {
+  background:
+    radial-gradient(ellipse 70% 55% at var(--mood-x, 16%) 8%, rgba(var(--mood), 0.2), transparent 62%),
+    radial-gradient(ellipse 55% 45% at calc(100% - var(--mood-x, 16%)) 0%, rgba(var(--mood), 0.07), transparent 60%),
+    linear-gradient(180deg, #0f1113 0%, #0a0b0d 50%, #08090a 100%);
+}
+
+body.page-research {
+  --mood: 40, 190, 120;
+  --mood-x: 16%;
+  --cyan: #7ddf8a;
+}
+
+.page-research .photo-hero {
+  /* near-square panel so the face and the green beam both stay in frame */
+  --hero-split: clamp(400px, min(44vw, 72svh), 820px);
+  --hero-focus: 44% 67%;
+  --hero-mobile-focus: 44% 32%;
+}
+
+body.page-work {
+  --mood: 196, 146, 74;
+  --mood-x: 84%;
+  --cyan: #f2b760;
+}
+
+.page-work .photo-hero {
+  --hero-focus: 70% 30%;
+  --hero-mobile-focus: 66% 26%;
+}
+
+body.page-news {
+  --mood: 46, 200, 70;
+  --mood-x: 84%;
+}
+
+.page-news .photo-hero {
+  --hero-focus: 60% 34%;
+  --hero-mobile-focus: 62% 30%;
+}
+
+body.page-publications {
+  --mood: 96, 128, 210;
+  --mood-x: 84%;
+  --cyan: #8cb8ff;
+}
+
+.page-publications .photo-hero {
+  --hero-focus: 72% 30%;
+  --hero-mobile-focus: 76% 24%;
+}
+
+/* right-side photos sit under the menu: a deeper fade at their top keeps it readable (desktop) */
+@media (min-width: 861px) {
+  .has-photo-hero:not(.page-contact) .photo-hero.is-right .photo-hero-media img {
+    -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 56%, rgba(0, 0, 0, 0.86) 66%, rgba(0, 0, 0, 0.6) 77%, rgba(0, 0, 0, 0.3) 87%, rgba(0, 0, 0, 0.09) 95%, transparent 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0.28) 9%, rgba(0, 0, 0, 0.72) 18%, #000 28%, #000 80%, rgba(0, 0, 0, 0.55) 91%, transparent 100%);
+    mask-image: linear-gradient(270deg, #000 0%, #000 56%, rgba(0, 0, 0, 0.86) 66%, rgba(0, 0, 0, 0.6) 77%, rgba(0, 0, 0, 0.3) 87%, rgba(0, 0, 0, 0.09) 95%, transparent 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0.28) 9%, rgba(0, 0, 0, 0.72) 18%, #000 28%, #000 80%, rgba(0, 0, 0, 0.55) 91%, transparent 100%);
+  }
+}

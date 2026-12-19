@@ -23,7 +23,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body id="top">
+  <body id="top" class="page-publications has-photo-hero">
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-shell">
       <header class="site-header" data-header>
@@ -58,21 +58,28 @@
       </header>
 
       <main id="main">
-        <section class="hero page-hero">
-          <canvas class="hero-canvas" data-network aria-hidden="true"></canvas>
-          <div class="hero-grid" aria-hidden="true"></div>
-          <div class="hero-content">
+        <section class="photo-hero is-right">
+          <div class="photo-hero-media">
+            <span class="photo-hero-glow" style="background-image: url('images/hero/publications-glow.jpg')" aria-hidden="true"></span>
+            <img
+              src="images/hero/publications-1500.jpg"
+              srcset="images/hero/publications-1000.jpg 1000w, images/hero/publications-1500.jpg 1500w, images/hero/publications-2000.jpg 2000w"
+              sizes="(max-width: 860px) 100vw, 46vw"
+              alt=""
+              fetchpriority="high"
+            />
+          </div>
+          <canvas class="hero-canvas photo-hero-canvas" data-network aria-hidden="true"></canvas>
+          <div class="photo-hero-content">
             <p class="eyebrow">Quantum Materials / Transport / Energy</p>
             <h1>Publication Index</h1>
             <p class="breadcrumb"><a href="index.html">Home</a> / Publications</p>
+            <h2 class="photo-hero-lead">Selected publications</h2>
+            <p class="photo-hero-text">Quantum materials, electrocatalysis, transport, and energy-storage papers.</p>
           </div>
         </section>
 
         <section class="section publication-section" id="publications">
-          <div class="section-heading">
-            <h2>Selected publications</h2>
-            <p>Quantum materials, electrocatalysis, transport, and energy-storage papers.</p>
-          </div>
 
           <div class="publication-list">
             <a class="publication-row" href="https://doi.org/10.1038/s41467-026-69751-z" target="_blank" rel="noreferrer">
