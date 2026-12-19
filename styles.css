@@ -2171,12 +2171,12 @@ body.has-photo-hero:not(.page-contact) {
 body.page-research {
   --mood: 40, 190, 120;
   --mood-x: 16%;
-  --cyan: #7ddf8a;
 }
 
 .page-research .photo-hero {
-  /* near-square panel so the face and the green beam both stay in frame */
+  /* near-square panel and a taller header so the face and the green beam both stay in frame */
   --hero-split: clamp(400px, min(44vw, 72svh), 820px);
+  --hero-min: clamp(600px, 82svh, 880px);
   --hero-focus: 44% 67%;
   --hero-mobile-focus: 44% 32%;
 }
@@ -2184,7 +2184,6 @@ body.page-research {
 body.page-work {
   --mood: 196, 146, 74;
   --mood-x: 84%;
-  --cyan: #f2b760;
 }
 
 .page-work .photo-hero {
@@ -2205,12 +2204,85 @@ body.page-news {
 body.page-publications {
   --mood: 96, 128, 210;
   --mood-x: 84%;
-  --cyan: #8cb8ff;
 }
 
 .page-publications .photo-hero {
-  --hero-focus: 72% 30%;
-  --hero-mobile-focus: 76% 24%;
+  --hero-focus: 100% 30%;
+  --hero-mobile-focus: 100% 24%;
+}
+
+body.page-gallery {
+  --mood: 150, 110, 240;
+  --mood-x: 20%;
+}
+
+body.page-industry {
+  --mood: 214, 104, 70;
+  --mood-x: 20%;
+}
+
+/* each page's accent colours only its menu and header; the card art keeps the site palette */
+.page-research .site-header,
+.page-research .photo-hero {
+  --cyan: #7ddf8a;
+}
+
+.page-work .site-header,
+.page-work .photo-hero,
+.page-industry .site-header,
+.page-industry .photo-hero {
+  --cyan: #f2b760;
+}
+
+.page-publications .site-header,
+.page-publications .photo-hero {
+  --cyan: #8cb8ff;
+}
+
+.page-gallery .site-header,
+.page-gallery .photo-hero {
+  --cyan: #c4a0ff;
+}
+
+/* same header without a photo (until a photo is chosen for the page) */
+.photo-hero.no-photo {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: clamp(420px, 54svh, 580px);
+}
+
+.photo-hero.no-photo .photo-hero-content {
+  grid-column: 1;
+  justify-self: center;
+  width: min(100% - 40px, var(--max-width));
+  padding: 150px 0 70px;
+}
+
+.photo-hero.no-photo .photo-hero-lead {
+  max-width: 36ch;
+}
+
+.photo-hero.no-photo .photo-hero-canvas {
+  right: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+
+@media (max-width: 860px) {
+  .photo-hero.no-photo {
+    min-height: 0;
+  }
+
+  .photo-hero.no-photo .photo-hero-content {
+    margin-top: 0;
+    padding: 120px 18px 40px;
+  }
+
+  .photo-hero.no-photo .photo-hero-canvas {
+    display: block;
+  }
 }
 
 /* right-side photos sit under the menu: a deeper fade at their top keeps it readable (desktop) */
