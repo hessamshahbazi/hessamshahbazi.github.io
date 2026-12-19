@@ -1,6 +1,6 @@
-# Hessam Shahbazi Quantum Portfolio
+# Hessam Shahbazi Portfolio
 
-This is a static GitHub Pages portfolio for quantum materials, quantum transport, computational chemistry, and energy applications. It is inspired by the visual structure of the memQ resources page and does not require a build step.
+This is a static GitHub Pages portfolio for quantum optics, materials design, and interface characterization for batteries and energy. It is inspired by the visual structure of the memQ resources page and does not require a build step.
 
 ## Files
 
