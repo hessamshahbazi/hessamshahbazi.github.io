@@ -1476,3 +1476,44 @@ svg {
     display: none;
   }
 }
+
+/* Inner pages: short hero band under the fixed header */
+.hero.page-hero {
+  min-height: 380px;
+  padding: 150px 24px 64px;
+}
+
+.page-hero h1 {
+  font-size: 3.2rem;
+}
+
+.page-hero + .section,
+.page-hero + .cta-section {
+  padding-top: 56px;
+}
+
+.page-hero + .cta-section {
+  margin-top: 0;
+  border-top: 0;
+}
+
+@media (max-width: 860px) {
+  .hero.page-hero {
+    min-height: 320px;
+    padding-top: 130px;
+  }
+
+  .page-hero h1 {
+    font-size: 2.4rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero.page-hero {
+    min-height: 280px;
+  }
+
+  .page-hero h1 {
+    font-size: 2rem;
+  }
+}

@@ -27,28 +27,7 @@ nav?.addEventListener("click", (event) => {
   }
 });
 
-const sections = Array.from(document.querySelectorAll("main section[id]"));
-const navLinks = Array.from(document.querySelectorAll(".main-nav a"));
-
-const observer = new IntersectionObserver(
-  (entries) => {
-    const visible = entries
-      .filter((entry) => entry.isIntersecting)
-      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-    if (!visible) return;
-
-    navLinks.forEach((link) => {
-      link.classList.toggle("active", link.getAttribute("href") === `#${visible.target.id}`);
-    });
-  },
-  {
-    rootMargin: "-35% 0px -55% 0px",
-    threshold: [0.05, 0.2, 0.45],
-  },
-);
-
-sections.forEach((section) => observer.observe(section));
+// Each tab is its own page; the active tab is marked in each page's HTML.
 
 if (canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const context = canvas.getContext("2d");
