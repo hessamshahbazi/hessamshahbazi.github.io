@@ -1744,3 +1744,44 @@ svg {
 .featured-industry > p + .inline-link {
   margin-top: 22px;
 }
+
+/* Contact page: portrait beside the heading and links */
+.cta-section.has-portrait {
+  grid-template-columns: minmax(240px, 380px) minmax(0, 1fr);
+  align-items: center;
+  gap: 56px;
+}
+
+.contact-portrait {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.contact-portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.contact-body {
+  display: grid;
+  gap: 30px;
+}
+
+.contact-body .cta-actions {
+  justify-content: flex-start;
+}
+
+@media (max-width: 860px) {
+  .cta-section.has-portrait {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+
+  .contact-portrait {
+    max-width: 360px;
+  }
+}
