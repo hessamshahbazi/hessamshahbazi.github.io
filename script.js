@@ -171,3 +171,30 @@ if (immersive) {
     }
   }, 9000);
 }
+
+// Contact: copy the email address
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  const label = button.textContent;
+  button.addEventListener("click", async () => {
+    const text = button.getAttribute("data-copy") || "";
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    button.textContent = "Copied";
+    button.classList.add("is-copied");
+    setTimeout(() => {
+      button.textContent = label;
+      button.classList.remove("is-copied");
+    }, 1600);
+  });
+});
