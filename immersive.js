@@ -50,30 +50,42 @@ function start(THREE, RoundedBoxGeometry) {
   const PALETTES = {
     a: { // aurora: sapphire, iris, orchid, rose and champagne on pearl, iridescent finish
       species: [0x4f8dff, 0x8a6bff, 0xc46bf2, 0xff7aa8, 0xffc87a], anion: 0xeef1fb, disorderMix: 0.3,
-      metal2D: 0x8a6bff, chalc2D: 0xffd27a, contact2D: 0xf3e2c0, bond2D: 0xffd9a0,
-      qubit: 0x3ff0d8, qubitTint: 0x8a6bff, dot: 0xb9c6ff, coupler: 0x6fe9ff, li: 0x7ff5c4,
+      chalc2D: 0xffd27a, contact2D: 0xf3e2c0, bond2D: 0xffd9a0,
+      dot: 0xb9c6ff, coupler: 0x6fe9ff, li: 0x7ff5c4,
       bond: 0xc8cff0, slabMix: 0.35, env: [0xffffff, 0x7f8cff, 0xff8fc0, 0xffd08a], rimA: 0x6f7dff, rimB: 0xff7ab0,
+      sheetGrad: [0x4f8dff, 0x8a6bff, 0xc46bf2], qubitGrad: [0x3ff0d8, 0x4f8dff, 0x8a6bff, 0xc46bf2],
       cat: { roughness: 0.2, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1, iridescence: 0.5, iridescenceIOR: 1.45, iridescenceThicknessRange: [200, 520] },
       an: { roughness: 0.28, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, iridescence: 0.85, iridescenceIOR: 1.3, iridescenceThicknessRange: [300, 650], sheen: 0.5, sheenColor: 0xdfe6ff },
     },
     b: { // jewel: emerald, sapphire, amethyst, ruby and topaz on ivory, polished
       species: [0x1fc896, 0x3d6dff, 0x9b4dff, 0xff3d6e, 0xffb43d], anion: 0xf3eee4, disorderMix: 0.3,
-      metal2D: 0x3d6dff, chalc2D: 0xffc65a, contact2D: 0xf1dcb0, bond2D: 0xffd38a,
-      qubit: 0x3ff0d8, qubitTint: 0x3d6dff, dot: 0xc9d2ff, coupler: 0x6fe9ff, li: 0x9cf5d2,
+      chalc2D: 0xffc65a, contact2D: 0xf1dcb0, bond2D: 0xffd38a,
+      dot: 0xc9d2ff, coupler: 0x6fe9ff, li: 0x9cf5d2,
       bond: 0xd8d2c4, slabMix: 0.45, env: [0xffffff, 0x6f8dff, 0xff7aa0, 0xffd08a], rimA: 0x4f7dff, rimB: 0xff5f8f,
+      sheetGrad: [0x3d6dff, 0x9b4dff], qubitGrad: [0x1fc896, 0x3d6dff, 0x9b4dff, 0xff3d6e],
       cat: { roughness: 0.14, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.06, iridescence: 0.2, iridescenceIOR: 1.6, iridescenceThicknessRange: [200, 400] },
       an: { roughness: 0.32, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.18, sheen: 0.4, sheenColor: 0xfff4e0 },
     },
     c: { // gold: champagne, rose gold, copper, bronze and platinum on pearl, metallic
       species: [0xf4cf7a, 0xeba58e, 0xdb8a55, 0xc9a06a, 0xdfe3ea], anion: 0xf4f1ea, disorderMix: 0.25,
-      metal2D: 0xeba58e, chalc2D: 0xf4cf7a, contact2D: 0xfff0c8, bond2D: 0xffe2a8,
-      qubit: 0x3ff0d8, qubitTint: 0xf4cf7a, dot: 0xe6dcc8, coupler: 0x6fe9ff, li: 0x8ff0c8,
+      chalc2D: 0xf4cf7a, contact2D: 0xfff0c8, bond2D: 0xffe2a8,
+      dot: 0xe6dcc8, coupler: 0xffd9a0, li: 0x8ff0c8,
       bond: 0xe2d6bf, slabMix: 0.35, env: [0xffffff, 0xffe2b0, 0xffb8a0, 0xfff1d0], rimA: 0xffc78a, rimB: 0xff9f8a,
+      sheetGrad: [0xeba58e, 0xdb8a55], qubitGrad: [0xfff0c8, 0xf4cf7a, 0xeba58e, 0xdb8a55],
       cat: { roughness: 0.24, metalness: 0.75, clearcoat: 0.6, clearcoatRoughness: 0.15, iridescence: 0.15, iridescenceIOR: 1.5, iridescenceThicknessRange: [250, 450] },
       an: { roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, iridescence: 0.6, iridescenceIOR: 1.3, iridescenceThicknessRange: [300, 600], sheen: 0.4, sheenColor: 0xfff4e0 },
     },
   };
   const PAL = PALETTES[params.get("pal")] || PALETTES.a;
+  // colour at t (0..1) along one of the palette's gradients
+  const gradient = (stops) => {
+    const cs = stops.map((c) => new THREE.Color(c));
+    return (t) => {
+      const x = Math.min(1, Math.max(0, t)) * (cs.length - 1), i = Math.min(cs.length - 2, Math.floor(x));
+      return cs[i].clone().lerp(cs[i + 1], x - i);
+    };
+  };
+  const sheetColor = gradient(PAL.sheetGrad), qubitColor = gradient(PAL.qubitGrad);
 
   // ---------- renderer, scene, camera ----------
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -166,11 +178,11 @@ function start(THREE, RoundedBoxGeometry) {
   {
     const b = 1.12, h = b * Math.sqrt(3) / 2, cols = 16, rows = 8;
     const x0 = -((cols - 1) * b + b / 2) / 2, z0 = -((rows - 1) * h) / 2;
-    const METAL = new THREE.Color(PAL.metal2D), CHALC = new THREE.Color(PAL.chalc2D), CONTACT = new THREE.Color(PAL.contact2D);
+    const CHALC = new THREE.Color(PAL.chalc2D), CONTACT = new THREE.Color(PAL.contact2D);
     let c = 0, a = 0;
     for (let v = 0; v < rows; v++) for (let u = 0; u < cols; u++) {
       const x = x0 + u * b + (v % 2) * b / 2, z = z0 + v * h;
-      setAtom(2, c++, [x, 0, z], METAL, 0.3);
+      setAtom(2, c++, [x, 0, z], sheetColor((x - x0) / ((cols - 1) * b + b / 2)), 0.3);
       setAtom(2, NC + a++, [x + b / 2, 0.78, z + h / 3], CHALC, 0.24);
       setAtom(2, NC + a++, [x + b / 2, -0.78, z + h / 3], CHALC, 0.24);
     }
@@ -182,6 +194,7 @@ function start(THREE, RoundedBoxGeometry) {
 
   // State 3: heavy-hex qubit lattice (qubits on hexagon corners and edge midpoints)
   const qubitNodes = [];
+  let qx0 = 0, qx1 = 1;
   const couplerSegments = [];
   {
     const R = 2.5, verts = new Map(), edges = new Map();
@@ -204,14 +217,15 @@ function start(THREE, RoundedBoxGeometry) {
       qubitNodes.push(mid);
       couplerSegments.push([[a[0], 0, a[1]], mid], [mid, [b[0], 0, b[1]]]);
     }
-    // cations cluster into the qubit nodes
-    const Q = qubitNodes.length, QUBIT = new THREE.Color(PAL.qubit), QTINT = new THREE.Color(PAL.qubitTint);
+    qx0 = Math.min(...qubitNodes.map((p) => p[0])); qx1 = Math.max(...qubitNodes.map((p) => p[0]));
+    // cations cluster into the qubit nodes, coloured along the palette gradient from left to right
+    const Q = qubitNodes.length;
     for (let n = 0; n < NC; n++) {
       const q = n % Q, slot = Math.floor(n / Q), slots = Math.ceil(NC / Q);
       const t = (slot + 0.5) / slots, phi = Math.acos(1 - 2 * t), th = Math.PI * (1 + Math.sqrt(5)) * slot;
       const rr = 0.42;
       const node = qubitNodes[q];
-      setAtom(3, n, [node[0] + rr * Math.sin(phi) * Math.cos(th), node[1] + rr * Math.cos(phi), node[2] + rr * Math.sin(phi) * Math.sin(th)], QUBIT.clone().lerp(QTINT, (q % 3) * 0.12), 0.2);
+      setAtom(3, n, [node[0] + rr * Math.sin(phi) * Math.cos(th), node[1] + rr * Math.cos(phi), node[2] + rr * Math.sin(phi) * Math.sin(th)], qubitColor((node[0] - qx0) / (qx1 - qx0)), 0.2);
     }
     // anions become dots along the couplers
     const S = couplerSegments.length, DOT = new THREE.Color(PAL.dot);
@@ -357,9 +371,11 @@ function start(THREE, RoundedBoxGeometry) {
     g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
+  const haloGeo = new THREE.BufferGeometry().setFromPoints(qubitNodes.map((p) => new THREE.Vector3(...p)));
+  haloGeo.setAttribute("color", new THREE.Float32BufferAttribute(qubitNodes.flatMap((p) => qubitColor((p[0] - qx0) / (qx1 - qx0)).toArray()), 3));
   const halos = new THREE.Points(
-    new THREE.BufferGeometry().setFromPoints(qubitNodes.map((p) => new THREE.Vector3(...p))),
-    new THREE.PointsMaterial({ map: glowTex, color: PAL.qubit, size: 2.6, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
+    haloGeo,
+    new THREE.PointsMaterial({ map: glowTex, vertexColors: true, size: 2.6, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
   );
   world.add(halos);
 
