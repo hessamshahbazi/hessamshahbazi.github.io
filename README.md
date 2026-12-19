@@ -18,7 +18,7 @@ Each tab in the top menu is its own page:
 - `script.js` - mobile navigation and the animated header network
 - `immersive.js`, `immersive.css` - the Home page's scroll-driven 3D section (falls back to the plain hero if 3D cannot load); test a scroll point with `index.html?im=0.4`, or the fallback with `index.html?plain`
 - `vendor/three/` - pinned, minified copy of three.js r180 (MIT) used by the 3D section
-- `gallery.html`, `gallery.js`, `images/gallery/` - photo gallery with an in-page viewer (web copies, location data removed)
+- `gallery.html`, `gallery.js`, `images/gallery/` - photo gallery with an in-page viewer (web copies, location data removed); `images/industry/` - Tesla photos on the Industry page
 - `404.html` - page shown for a missing address; `favicon.svg` - tab icon; `images/share.jpg` - link-preview image
 
 The header and footer are repeated in every page; a change to the menu must be made in all seven files.
