@@ -1364,6 +1364,7 @@ svg {
 
   .main-nav.is-open {
     display: flex;
+    background: #0b0f13;
   }
 
   .main-nav a {
@@ -1518,37 +1519,136 @@ svg {
   }
 }
 
-/* Gallery page: photos uncropped, one-line caption below each */
+/* Gallery page: even tiles in date order (newest first), caption below each */
 .gallery-grid {
-  columns: 3 320px;
-  column-gap: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px 22px;
 }
 
 .gallery-item {
-  display: inline-block;
-  width: 100%;
-  margin: 0 0 26px;
-  break-inside: avoid;
+  margin: 0;
+}
+
+.gallery-item a {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
 }
 
 .gallery-item img {
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 400ms ease;
 }
 
 .gallery-item a:hover img {
+  transform: scale(1.03);
+}
+
+.gallery-item a:hover {
   border-color: rgba(0, 217, 198, 0.6);
 }
 
 .gallery-item figcaption {
-  margin-top: 10px;
+  margin-top: 12px;
   color: var(--muted);
   font-size: 0.92rem;
   line-height: 1.55;
+}
+
+@media (max-width: 1080px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* photo viewer */
+.lightbox {
+  width: min(100vw - 32px, 1200px);
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0b0f13;
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.lightbox::backdrop {
+  background: rgba(4, 6, 8, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.lightbox figure {
+  display: grid;
+  margin: 0;
+  padding: 16px 16px 18px;
+}
+
+.lightbox img {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 230px);
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.lightbox figcaption {
+  margin: 14px 4px 0;
+  color: #dfe5e8;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.lightbox-count {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--cyan);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.lightbox-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+.lightbox-controls button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(8, 11, 15, 0.82);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.lightbox-controls button:hover {
+  border-color: rgba(0, 217, 198, 0.6);
+}
+
+.lightbox-controls svg {
+  width: 20px;
+  height: 20px;
 }
 
 /* eight tabs: tighten the menu on mid-width screens */
@@ -1565,5 +1665,87 @@ svg {
 @media (max-width: 1180px) {
   .brand-name {
     display: none;
+  }
+}
+
+/* ---------- polish round (2026-12-18) ---------- */
+
+/* footer stays at the bottom of short pages */
+.site-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.site-shell > main {
+  flex: 1 0 auto;
+}
+
+/* keyboard focus and skip link */
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.card-link:focus-visible,
+.news-link:focus-visible {
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #07090c;
+  font-weight: 700;
+  transform: translateY(-160%);
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Work: six cards as two even rows of three */
+@media (min-width: 1081px) {
+  .resource-section .resource-grid,
+  .resources-section .resource-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Publications on phones: year and journal on one line, title full width */
+@media (max-width: 640px) {
+  .publication-row {
+    grid-template-columns: auto minmax(0, 1fr) 22px;
+    gap: 6px 14px;
+    min-height: 0;
+    padding: 18px 16px;
+  }
+
+  .pub-year {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .pub-journal {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .pub-title {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+
+  .publication-row svg {
+    grid-column: 3;
+    grid-row: 1 / span 2;
   }
 }
