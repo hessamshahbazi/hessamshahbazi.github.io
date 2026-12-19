@@ -243,7 +243,7 @@ svg {
 }
 
 .hero-canvas {
-  opacity: 0.38;
+  opacity: 0.8;
 }
 
 .hero-grid {
@@ -1745,19 +1745,49 @@ svg {
   margin-top: 22px;
 }
 
-/* Contact page: portrait beside the heading and links */
+/* Contact page: portrait blended into a warm orange glow that matches the photo */
+.page-contact .page-hero::before {
+  background:
+    linear-gradient(90deg, rgba(72, 91, 123, 0.38), transparent 34%),
+    radial-gradient(ellipse 55% 130% at 78% 0%, rgba(255, 146, 48, 0.30), transparent 72%),
+    linear-gradient(270deg, rgba(242, 160, 60, 0.16), transparent 32%);
+}
+
 .cta-section.has-portrait {
-  grid-template-columns: minmax(240px, 380px) minmax(0, 1fr);
+  position: relative;
+  grid-template-columns: minmax(260px, 430px) minmax(0, 1fr);
   align-items: center;
-  gap: 56px;
+  gap: 48px;
+  border-top: 0;
+  isolation: isolate;
+}
+
+/* full-width warm band behind the section */
+.cta-section.has-portrait::before {
+  position: absolute;
+  z-index: -1;
+  top: -40px;
+  bottom: -40px;
+  left: 50%;
+  width: 100vw;
+  content: "";
+  background:
+    radial-gradient(ellipse 30% 58% at 31% 50%, rgba(255, 150, 50, 0.34), transparent 72%),
+    radial-gradient(ellipse 62% 80% at 28% 50%, rgba(226, 118, 34, 0.17), transparent 78%);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .contact-portrait {
   margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: var(--shadow);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 12%, #000 76%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 12%, #000 76%, transparent 100%);
+  mask-composite: intersect;
 }
 
 .contact-portrait img {
@@ -1778,10 +1808,15 @@ svg {
 @media (max-width: 860px) {
   .cta-section.has-portrait {
     grid-template-columns: 1fr;
-    gap: 34px;
+    gap: 18px;
+  }
+
+  .cta-section.has-portrait::before {
+    background:
+      radial-gradient(ellipse 70% 34% at 50% 30%, rgba(255, 150, 50, 0.32), transparent 74%);
   }
 
   .contact-portrait {
-    max-width: 360px;
+    max-width: 420px;
   }
 }

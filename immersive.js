@@ -337,6 +337,7 @@ function start(THREE, RoundedBoxGeometry) {
   };
   resize();
   window.addEventListener("resize", resize);
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(stage);
 
   // pointer parallax (a few degrees)
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };

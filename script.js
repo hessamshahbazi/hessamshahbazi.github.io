@@ -38,70 +38,95 @@ function startNetwork() {
   const points = [];
   let width = 0;
   let height = 0;
+  let ratio = 1;
   let animationFrame = 0;
+  let running = true;
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+  const COLORS = ["176, 108, 255", "0, 217, 198", "242, 183, 96", "106, 168, 255"];
 
+  // three depth layers: far points are small, slow and faint; near ones larger and brighter
   const createPoints = () => {
     points.length = 0;
-    const count = Math.max(58, Math.floor((width * height) / 24000));
-
+    const count = Math.min(150, Math.max(60, Math.floor((width * height) / 14000)));
     for (let index = 0; index < count; index += 1) {
+      const depth = Math.random();
       points.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: (Math.random() - 0.5) * 0.18,
-        radius: 1 + Math.random() * 1.8,
+        vx: (Math.random() - 0.5) * (0.08 + depth * 0.22),
+        vy: (Math.random() - 0.5) * (0.06 + depth * 0.18),
+        depth,
+        radius: 0.7 + depth * 2.1,
+        color: COLORS[index % COLORS.length],
       });
     }
   };
 
+  // keep the drawing surface matched to the element's real size (no stretching)
   const resizeCanvas = () => {
-    const ratio = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
-    width = rect.width;
-    height = rect.height;
-    canvas.width = Math.floor(width * ratio);
-    canvas.height = Math.floor(height * ratio);
+    if (!rect.width || !rect.height) return;
+    ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(rect.width), h = Math.round(rect.height);
+    if (w === width && h === height && canvas.width === Math.round(w * ratio)) return;
+    width = w;
+    height = h;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     createPoints();
   };
 
   const drawNetwork = () => {
+    if (!running) return;
     context.clearRect(0, 0, width, height);
+    pointer.sx += (pointer.x - pointer.sx) * 0.04;
+    pointer.sy += (pointer.y - pointer.sy) * 0.04;
 
-    const gradient = context.createLinearGradient(0, 0, width, height);
-    gradient.addColorStop(0, "rgba(176, 108, 255, 0.85)");
-    gradient.addColorStop(0.5, "rgba(0, 217, 198, 0.88)");
-    gradient.addColorStop(1, "rgba(242, 183, 96, 0.72)");
+    const pos = points.map((p) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < -30) p.x = width + 30;
+      if (p.x > width + 30) p.x = -30;
+      if (p.y < -30) p.y = height + 30;
+      if (p.y > height + 30) p.y = -30;
+      // nearer points shift more with the pointer
+      return [p.x + pointer.sx * 14 * p.depth, p.y + pointer.sy * 10 * p.depth];
+    });
 
-    points.forEach((point, index) => {
-      point.x += point.vx;
-      point.y += point.vy;
-
-      if (point.x < -20) point.x = width + 20;
-      if (point.x > width + 20) point.x = -20;
-      if (point.y < -20) point.y = height + 20;
-      if (point.y > height + 20) point.y = -20;
-
-      for (let nextIndex = index + 1; nextIndex < points.length; nextIndex += 1) {
-        const next = points[nextIndex];
-        const dx = point.x - next.x;
-        const dy = point.y - next.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        if (distance < 145) {
-          context.strokeStyle = `rgba(255, 255, 255, ${0.16 * (1 - distance / 145)})`;
-          context.lineWidth = 1;
+    context.lineWidth = 1;
+    for (let i = 0; i < points.length; i += 1) {
+      for (let j = i + 1; j < points.length; j += 1) {
+        const dx = pos[i][0] - pos[j][0];
+        const dy = pos[i][1] - pos[j][1];
+        const d = Math.hypot(dx, dy);
+        const reach = 120 + 50 * Math.min(points[i].depth, points[j].depth);
+        if (d < reach) {
+          const a = (1 - d / reach) * (0.08 + 0.22 * Math.min(points[i].depth, points[j].depth));
+          context.strokeStyle = `rgba(214, 226, 240, ${a.toFixed(3)})`;
           context.beginPath();
-          context.moveTo(point.x, point.y);
-          context.lineTo(next.x, next.y);
+          context.moveTo(pos[i][0], pos[i][1]);
+          context.lineTo(pos[j][0], pos[j][1]);
           context.stroke();
         }
       }
+    }
 
-      context.fillStyle = gradient;
+    points.forEach((p, i) => {
+      const [x, y] = pos[i];
+      const alpha = 0.35 + 0.6 * p.depth;
+      if (p.depth > 0.55) {
+        const glow = context.createRadialGradient(x, y, 0, x, y, p.radius * 5);
+        glow.addColorStop(0, `rgba(${p.color}, ${(0.35 * p.depth).toFixed(3)})`);
+        glow.addColorStop(1, `rgba(${p.color}, 0)`);
+        context.fillStyle = glow;
+        context.beginPath();
+        context.arc(x, y, p.radius * 5, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.fillStyle = `rgba(${p.color}, ${alpha.toFixed(3)})`;
       context.beginPath();
-      context.arc(point.x, point.y, point.radius, 0, Math.PI * 2);
+      context.arc(x, y, p.radius, 0, Math.PI * 2);
       context.fill();
     });
 
@@ -109,8 +134,21 @@ function startNetwork() {
   };
 
   resizeCanvas();
-  drawNetwork();
+  if ("ResizeObserver" in window) new ResizeObserver(resizeCanvas).observe(canvas);
   window.addEventListener("resize", resizeCanvas);
+  window.addEventListener("pointermove", (e) => {
+    pointer.x = e.clientX / window.innerWidth - 0.5;
+    pointer.y = e.clientY / window.innerHeight - 0.5;
+  }, { passive: true });
+  // pause when the header is off screen
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      const was = running;
+      running = entry.isIntersecting;
+      if (running && !was) animationFrame = window.requestAnimationFrame(drawNetwork);
+    }).observe(canvas);
+  }
+  drawNetwork();
   window.addEventListener("beforeunload", () => window.cancelAnimationFrame(animationFrame));
 }
 
