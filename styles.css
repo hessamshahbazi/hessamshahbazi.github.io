@@ -1765,58 +1765,81 @@ body.page-contact {
   background: rgba(17, 12, 9, 0.8);
 }
 
-.page-contact .hero::before {
-  background:
-    linear-gradient(90deg, rgba(150, 78, 26, 0.38), transparent 36%),
-    linear-gradient(270deg, rgba(255, 150, 60, 0.18), transparent 30%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 54%);
+.page-contact .photo-hero {
+  --hero-split: clamp(440px, 50vw, 980px);
+  --hero-min: max(780px, 100svh);
+  --hero-focus: 40% 28%;
+  --hero-mobile-height: min(80svh, 640px);
+  --hero-mobile-focus: 42% 22%;
+  --hero-title-size: clamp(3.2rem, 6vw, 5.6rem);
 }
 
-.page-contact .hero::after {
-  background: linear-gradient(180deg, rgba(11, 8, 7, 0), rgba(11, 8, 7, 0.92));
+.page-contact .photo-hero-content .breadcrumb {
+  color: rgba(255, 238, 222, 0.82);
 }
 
-.page-contact .page-hero {
-  border-bottom-color: rgba(255, 190, 120, 0.08);
+.page-contact .photo-hero-lead {
+  color: #f3e6d8;
 }
 
-/* side-fade portrait: anchored to the screen edge, the page top and the footer;
-   only the edge facing the text dissolves */
-.contact-split {
-  --contact-split: clamp(440px, 50vw, 980px);
+/* ---------- Photo hero: a page-opening photo that dissolves into the page on one side ----------
+   The photo is anchored to the screen edge and the top of the page; only the edge facing the
+   text dissolves. Each page sets its photo, focal point, side and colour. */
+.photo-hero {
+  --hero-split: clamp(420px, 46vw, 900px);
+  --hero-min: clamp(560px, 70svh, 800px);
+  --hero-focus: 50% 30%;
+  --hero-mobile-height: min(52svh, 460px);
+  --hero-mobile-focus: 50% 30%;
+  --hero-title-size: clamp(3rem, 5vw, 4.8rem);
   position: relative;
   display: grid;
-  grid-template-columns: var(--contact-split) minmax(0, 1fr);
-  min-height: max(780px, 100svh);
+  grid-template-columns: var(--hero-split) minmax(0, 1fr);
+  min-height: var(--hero-min);
   isolation: isolate;
   overflow: hidden;
 }
 
-.contact-media {
+.photo-hero.is-right {
+  grid-template-columns: minmax(0, 1fr) var(--hero-split);
+}
+
+.photo-hero-media {
   position: relative;
   grid-column: 1;
   grid-row: 1;
   z-index: 0;
 }
 
-.contact-media img {
+.photo-hero.is-right .photo-hero-media {
+  grid-column: 2;
+}
+
+.photo-hero-media img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 40% 28%;
+  object-position: var(--hero-focus);
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 56%, rgba(0, 0, 0, 0.86) 66%, rgba(0, 0, 0, 0.6) 77%, rgba(0, 0, 0, 0.3) 87%, rgba(0, 0, 0, 0.09) 95%, transparent 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.7) 9%, #000 20%, #000 82%, rgba(0, 0, 0, 0.55) 92%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, #000 0%, #000 56%, rgba(0, 0, 0, 0.86) 66%, rgba(0, 0, 0, 0.6) 77%, rgba(0, 0, 0, 0.3) 87%, rgba(0, 0, 0, 0.09) 95%, transparent 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.7) 9%, #000 20%, #000 82%, rgba(0, 0, 0, 0.55) 92%, transparent 100%);
   mask-composite: intersect;
 }
 
+.photo-hero.is-right .photo-hero-media img {
+  -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 56%, rgba(0, 0, 0, 0.86) 66%, rgba(0, 0, 0, 0.6) 77%, rgba(0, 0, 0, 0.3) 87%, rgba(0, 0, 0, 0.09) 95%, transparent 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.7) 9%, #000 20%, #000 82%, rgba(0, 0, 0, 0.55) 92%, transparent 100%);
+  mask-image: linear-gradient(270deg, #000 0%, #000 56%, rgba(0, 0, 0, 0.86) 66%, rgba(0, 0, 0, 0.6) 77%, rgba(0, 0, 0, 0.3) 87%, rgba(0, 0, 0, 0.09) 95%, transparent 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.7) 9%, #000 20%, #000 82%, rgba(0, 0, 0, 0.55) 92%, transparent 100%);
+}
+
 /* the colour the fade resolves into: a blurred copy of the photo */
-.contact-media-glow {
+.photo-hero-glow {
   position: absolute;
   inset: 4% -40% 4% 14%;
-  background: url("images/portrait-glow.jpg") 40% 40% / cover no-repeat;
+  background-position: 40% 40%;
+  background-repeat: no-repeat;
+  background-size: cover;
   filter: blur(64px) saturate(1.3);
   opacity: 0.5;
   -webkit-mask-image: radial-gradient(closest-side, #000 18%, rgba(0, 0, 0, 0.55) 52%, rgba(0, 0, 0, 0.16) 78%, transparent 100%);
@@ -1824,7 +1847,12 @@ body.page-contact {
   pointer-events: none;
 }
 
-.contact-canvas {
+.photo-hero.is-right .photo-hero-glow {
+  inset: 4% 14% 4% -40%;
+  background-position: 60% 40%;
+}
+
+.photo-hero-canvas {
   left: 46%;
   width: auto;
   opacity: 0.55;
@@ -1832,10 +1860,17 @@ body.page-contact {
   mask-image: linear-gradient(90deg, transparent, #000 34%);
 }
 
-/* fine film grain over the whole page: removes banding in the long dark gradients */
-body.page-contact::after {
-  position: fixed;
-  z-index: 60;
+.photo-hero.is-right .photo-hero-canvas {
+  right: 46%;
+  left: 0;
+  -webkit-mask-image: linear-gradient(270deg, transparent, #000 34%);
+  mask-image: linear-gradient(270deg, transparent, #000 34%);
+}
+
+/* fine film grain against banding in the long dark gradients; fades out at the hero's bottom */
+.photo-hero::after {
+  position: absolute;
+  z-index: 1;
   inset: 0;
   content: "";
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -1843,9 +1878,11 @@ body.page-contact::after {
   opacity: 0.06;
   mix-blend-mode: soft-light;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
 }
 
-.contact-content {
+.photo-hero-content {
   position: relative;
   z-index: 2;
   grid-column: 2;
@@ -1855,31 +1892,48 @@ body.page-contact::after {
   padding: 150px clamp(24px, 5vw, 80px) 100px clamp(12px, 2.5vw, 40px);
 }
 
-.contact-content .eyebrow {
+.photo-hero.is-right .photo-hero-content {
+  grid-column: 1;
+  justify-self: end;
+  padding: 150px clamp(12px, 2.5vw, 40px) 100px clamp(24px, 5vw, 80px);
+}
+
+.photo-hero-content .eyebrow {
   margin-bottom: 22px;
 }
 
-.contact-content h1 {
+.photo-hero-content h1 {
   margin: 0;
   color: #ffffff;
-  font-size: clamp(3.2rem, 6vw, 5.6rem);
+  font-size: var(--hero-title-size);
   line-height: 0.96;
   letter-spacing: -0.035em;
 }
 
-.contact-content .breadcrumb {
+.photo-hero-content .breadcrumb {
   margin-top: 22px;
-  color: rgba(255, 238, 222, 0.82);
 }
 
-.contact-lead {
+.photo-hero-lead {
   max-width: 30ch;
   margin: 36px 0 0;
-  color: #f3e6d8;
+  color: #eef1f3;
   font-size: clamp(1.2rem, 1.7vw, 1.5rem);
   font-weight: 650;
   line-height: 1.45;
   letter-spacing: -0.01em;
+}
+
+.photo-hero-text {
+  max-width: 54ch;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.photo-hero + .section {
+  padding-top: 28px;
 }
 
 .contact-list {
@@ -1990,22 +2044,23 @@ body.page-contact::after {
 
 /* gentle arrival: the photo settles, the text is wiped in */
 @media (prefers-reduced-motion: no-preference) {
-  .contact-media img {
-    animation: contact-photo-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  .photo-hero-media img {
+    animation: hero-photo-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .contact-content > * {
-    animation: contact-wipe 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  .photo-hero-content > * {
+    animation: hero-wipe 1s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .contact-content > :nth-child(1) { animation-delay: 0.12s; }
-  .contact-content > :nth-child(2) { animation-delay: 0.2s; }
-  .contact-content > :nth-child(3) { animation-delay: 0.28s; }
-  .contact-content > :nth-child(4) { animation-delay: 0.36s; }
-  .contact-content > :nth-child(5) { animation-delay: 0.46s; }
+  .photo-hero-content > :nth-child(1) { animation-delay: 0.12s; }
+  .photo-hero-content > :nth-child(2) { animation-delay: 0.2s; }
+  .photo-hero-content > :nth-child(3) { animation-delay: 0.28s; }
+  .photo-hero-content > :nth-child(4) { animation-delay: 0.36s; }
+  .photo-hero-content > :nth-child(5) { animation-delay: 0.46s; }
+  .photo-hero-content > :nth-child(n + 6) { animation-delay: 0.56s; }
 }
 
-@keyframes contact-photo-in {
+@keyframes hero-photo-in {
   from {
     opacity: 0;
     transform: scale(1.05);
@@ -2016,7 +2071,7 @@ body.page-contact::after {
   }
 }
 
-@keyframes contact-wipe {
+@keyframes hero-wipe {
   from {
     opacity: 0;
     clip-path: inset(0 0 100% 0);
@@ -2029,20 +2084,6 @@ body.page-contact::after {
   }
 }
 
-/* variant: the same side fade kept below the standard page header band */
-.contact-split.below-band {
-  min-height: 720px;
-}
-
-.contact-split.below-band .contact-media img {
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 56%, rgba(0, 0, 0, 0.86) 66%, rgba(0, 0, 0, 0.6) 77%, rgba(0, 0, 0, 0.3) 87%, rgba(0, 0, 0, 0.09) 95%, transparent 100%), linear-gradient(180deg, #000 0%, #000 84%, rgba(0, 0, 0, 0.55) 93%, transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 56%, rgba(0, 0, 0, 0.86) 66%, rgba(0, 0, 0, 0.6) 77%, rgba(0, 0, 0, 0.3) 87%, rgba(0, 0, 0, 0.09) 95%, transparent 100%), linear-gradient(180deg, #000 0%, #000 84%, rgba(0, 0, 0, 0.55) 93%, transparent 100%);
-}
-
-.contact-split.below-band .contact-content {
-  padding-top: 90px;
-}
-
 @media (max-width: 860px) {
   .page-contact .site-header,
   .page-contact .site-header.is-scrolled {
@@ -2053,37 +2094,43 @@ body.page-contact::after {
     background: #120d0a;
   }
 
-  .contact-split {
+  .photo-hero,
+  .photo-hero.is-right {
     grid-template-columns: 1fr;
     min-height: 0;
   }
 
-  .contact-media {
-    height: min(80svh, 640px);
+  .photo-hero-media,
+  .photo-hero.is-right .photo-hero-media {
+    grid-column: 1;
+    grid-row: 1;
+    height: var(--hero-mobile-height);
   }
 
-  .contact-media img,
-  .contact-split.below-band .contact-media img {
-    object-position: 42% 22%;
+  .photo-hero-media img,
+  .photo-hero.is-right .photo-hero-media img {
+    object-position: var(--hero-mobile-focus);
     -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 44%, rgba(0, 0, 0, 0.82) 56%, rgba(0, 0, 0, 0.5) 69%, rgba(0, 0, 0, 0.2) 82%, rgba(0, 0, 0, 0.05) 93%, transparent 100%);
     mask-image: linear-gradient(180deg, #000 0%, #000 44%, rgba(0, 0, 0, 0.82) 56%, rgba(0, 0, 0, 0.5) 69%, rgba(0, 0, 0, 0.2) 82%, rgba(0, 0, 0, 0.05) 93%, transparent 100%);
   }
 
-  .contact-media-glow {
+  .photo-hero-glow,
+  .photo-hero.is-right .photo-hero-glow {
     inset: 18% -12% 6%;
   }
 
-  .contact-canvas {
+  .photo-hero-canvas {
     display: none;
   }
 
-  .contact-content,
-  .contact-split.below-band .contact-content {
+  .photo-hero-content,
+  .photo-hero.is-right .photo-hero-content {
     grid-column: 1;
     grid-row: 2;
+    justify-self: stretch;
     width: 100%;
     margin-top: -44px;
-    padding: 0 18px 64px;
+    padding: 0 18px 56px;
   }
 
   .contact-row {
